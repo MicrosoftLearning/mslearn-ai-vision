@@ -2,8 +2,10 @@ import sys, os
 from dotenv import load_dotenv
 
 # Add references
-
-
+from azure.ai.contentunderstanding import ContentUnderstandingClient
+from azure.ai.contentunderstanding.models import AnalysisInput, AnalysisResult
+from azure.core.exceptions import AzureError
+from azure.identity import DefaultAzureCredential
 
 
 def main():
@@ -19,6 +21,11 @@ def main():
     
 
     # Set up Content Understanding client
+    credential = DefaultAzureCredential()
+    client = ContentUnderstandingClient(
+        endpoint=endpoint,
+        credential=credential,
+        api_version=api_version)
     
     
 
@@ -37,6 +44,32 @@ def main():
 
 
         # Analyze the file
+        try:
+            poller = client.begin_analyze(
+                analyzer_id=analyzer_id,
+                inputs=[AnalysisInput(data=file_bytes)],
+            )
+            result: AnalysisResult = poller.result()
+        except AzureError as err:
+            print(f"[Azure Error]: {err.message}")
+            sys.exit(1)
+        except Exception as ex:
+            print(f"[Unexpected Error]: {ex}")
+            sys.exit(1)
+
+        for field in result.contents[0].fields:
+            if field == "Description":
+                print(f"{field}:\n{result.contents[0].fields[field].value_string}\n")
+            elif field == "Tags":
+                print(f"{field}:")
+                tags_field = result.contents[0].fields[field]
+                if tags_field.field_type == "array":
+                    tags = [tag.value_string for tag in tags_field.value_array]
+                else:
+                    tags = tags_field.value_string.split(",")
+
+                for tag in tags:
+                    print("  -", tag.strip())
 
 
 
