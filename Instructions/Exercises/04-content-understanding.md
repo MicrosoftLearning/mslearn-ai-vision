@@ -18,7 +18,7 @@ In this exercise, you'll explore how to create and use an image analyzer in the 
 
 This exercise will take approximately **30** minutes.
 
-> **Note**: Some of the technologies used in this exercise are in preview or in active development. You may experience some unexpected behavior, warnings, or errors. Video generation can take 1 to 5 minutes to complete depending on your settings.
+> **Note**: Some of the technologies used in this exercise are in preview or in active development. You may experience some unexpected behavior, warnings, or errors.
 
 ## Prerequisites
 
@@ -80,33 +80,34 @@ Now that you have a Foundry project, you can deploy the AI models needed for con
 
     The deployment process can take several minutes. Once the models are deployed, the resource will appear under **Connected Azure AI Foundry Resources**. Note the name of the resource.
 
-1. On the menu bar, select **Build**. Then use the **Create** button to create a new Content Understanding project with the following settings.
+1. Return to the Content Understanding Studio **Home** page and select **Create project**. Then create a new Content Understanding project with the following settings.
+    - **Type of project**: Extract content and fields with a custom schema
     - **Project name**: *A unique name for your image analysis project*
     - **Description**: Image analysis project
-    - **Type of project**: Extract content and field with custom schema
     - **Advanced settings**: Ensure your Foundry resource and storage account are selected, a new container will be created, and a chat completion model such as gpt-5.2 is selected.
 1. When the project has been created, in a new browser tab, download the [lion.jpg](https://microsoftlearning.github.io/mslearn-ai-vision/Labfiles/content-understanding/lion.jpg) image from `https://microsoftlearning.github.io/mslearn-ai-vision/Labfiles/content-understanding/lion.jpg` and save it in a local folder.
 
     Then return to the Content Understanding project, and upload the **lion.jpg** file to the project.
 
-1.When prompted to choose a template, select **Image Analysis** and ensure the schema is set to **Start from Scratch**. Then save the project.
+1. When prompted to choose a template, select **Image Analysis** and ensure the schema is set to **Start from Scratch**. Then save the project.
 
 1. After the image has been uploaded, in the **Schema** pane, use the **Add new field** to add the following fields to the schema:
 
-    | Field Name | Field Descriptopn | Value type | Method |
+    | Field Name | Field Description | Value type | Method |
     |--|--|--|--|
     | `Description` | `Image description` | String | Generate |
     | `Tags` | `Image tags` | List of Strings | Generate |
 
 1. Save the changes to the schema.
 1. Select **Run analysis** to run the analyzer on the image, and review the fields that are generated; which should include an accurate description and a collection of relevant tags for the image.
-1. When you're satisfied that the analyzer has returned accurate values for the fields, use the **Build analyzer** button to publish an analyzer with a unique name and suitable description.
+1. When you're satisfied that the analyzer has returned accurate values for the fields, use the **Build analyzer** button to publish an analyzer with a unique name and suitable description. Use only letters, numbers, dots and underscores in the name (for example, `image_analyzer`).
 
     >**Tip**: You'll need the name later to identify your analyzer in application code.
 
 1. When your analyzer has been built, jump to the analyzer list and verify it's listed there.
+   > **Note**: The list may also include analyzers named `projectAnalyzer_<number>`. Content Understanding Studio creates these while you edit the schema, and gives them a new ID each time you save, so don't use them in code. Use the name you entered in **Build analyzer**.
 1. Select your analyzer in the list to open it, and then view the **Code Example** tab to see the code necessary to use your analyzer.
-1. Review the Python code example, noting in the **main** function the **endpoint** for your Content Understanding resource; which should look similar to this:
+1. Review the Python code example, noting in the **main** function the **endpoint** for your Content Understanding resource. It uses the name of the Foundry resource you connected in **Settings** earlier, and should look similar to this:
 
     ```
    https://{your_foundry_resource}.services.ai.azure.com/
@@ -145,7 +146,7 @@ The initial application files you'll need to develop the image analysis applicat
 
 1. In the **Explorer** pane, in the **python** folder, select the **.env** file to open it. Then update it with the  **endpoint** value for your resource endpoint (copied from the code example in Content Understanding Studio) and the name of your analyzer.
 
-    > **Important**:Be sure to add the `https://{YOUR-RESOURCE-NAME}.services.ai.azure.com` Foundry resource endpoint, <u>not</u> the project endpoint or Azure OpenAI endpoint!
+    > **Important**: Be sure to add the `https://{YOUR-RESOURCE-NAME}.services.ai.azure.com` Foundry resource endpoint, <u>not</u> the project endpoint or Azure OpenAI endpoint!
 
     Save the modified configuration file.
 
@@ -153,7 +154,7 @@ The initial application files you'll need to develop the image analysis applicat
 
     > **Note**: Opening the terminal in Visual Studio Code will automatically activate the Python environment. You may need to enable running scripts on your system.
 
-1. Ensure that the terminal is open in the **/labfiles/content-understanding/python*** folder with the prefix **(.venv)** to indicate that the Python environment you created is active.
+1. Ensure that the terminal is open in the **/labfiles/content-understanding/python** folder with the prefix **(.venv)** to indicate that the Python environment you created is active.
 1. Install the required Python packages by running the following command:
 
     ```
@@ -215,7 +216,7 @@ The initial application files you'll need to develop the image analysis applicat
                 print("  -", tag.value_string)
     ```
 
-    This code submits the selected file data to your analyuzer, polls for the results, and then displays the *Description* and *Tags* values that are returned.
+    This code submits the selected file data to your analyzer, polls for the results, and then displays the *Description* and *Tags* values that are returned.
 
 1. Save the file (**Ctrl+S**).
 
